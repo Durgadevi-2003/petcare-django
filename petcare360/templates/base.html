@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>PetCare360</title>
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+  <header><h1>PetCare360</h1><nav><a href="/">Pets</a></nav></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

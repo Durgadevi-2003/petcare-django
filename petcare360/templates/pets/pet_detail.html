@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ object.name }}</h2>
+<p>Species: {{ object.species }} | Breed: {{ object.breed }}</p>
+<img src="{{ object.photo.url }}" alt="" style="max-width:240px" />
+<h3>Medical Records</h3>
+<ul>
+  {% for r in object.records.all %}
+    <li><b>{{ r.record_type }}</b> — {{ r.condition }} — {{ r.created_at|date:"Y-m-d H:i" }}</li>
+  {% empty %}
+    <li>None</li>
+  {% endfor %}
+</ul>
+{% endblock %}
