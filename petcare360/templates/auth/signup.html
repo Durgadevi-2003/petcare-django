@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetCare Signup</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to right, #d9fdd3, #cce7ff); /* soft green → soft blue */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .signup-card {
+      background: #fffbea; /* creamy white */
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      padding: 2rem;
+    }
+    .brand {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #2b7a78;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .btn-custom {
+      background: #2b7a78;
+      color: white;
+      font-weight: 500;
+      border-radius: 12px;
+      transition: 0.3s;
+    }
+    .btn-custom:hover {
+      background: #205d5c;
+    }
+    .form-control {
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+    .text-link {
+      color: #2b7a78;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .text-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="col-md-6 col-lg-5">
+      <div class="signup-card">
+        <div class="brand">🐾 PetCare - Signup</div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          <!-- Username -->
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" placeholder="Choose a username" required>
+          </div>
+          
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+          
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password1" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password1" name="password1" placeholder="Enter a strong password" required>
+          </div>
+          
+          <!-- Confirm Password -->
+          <div class="mb-3">
+            <label for="password2" class="form-label">Confirm Password</label>
+            <input type="password" class="form-control" id="password2" name="password2" placeholder="Re-enter password" required>
+          </div>
+          
+          <!-- Signup button -->
+          <div class="d-grid">
+            <button type="submit" class="btn btn-custom btn-lg">Create Account</button>
+          </div>
+        </form>
+        
+        <!-- Extra links -->
+        <div class="text-center mt-3">
+          <span>Already have an account? <a href="{% url 'pets:login' %}" class="text-link">Login here</a></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

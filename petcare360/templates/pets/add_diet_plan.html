@@ -1,0 +1,30 @@
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3">🥗 Add Diet Plan</h5>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Food Item</label>
+        <input type="text" name="food_item" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Quantity</label>
+        <input type="text" name="quantity" class="form-control" placeholder="e.g., 200g, 1 cup">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Time of Day</label>
+        <select name="time_of_day" class="form-select">
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Evening</option>
+          <option>Night</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control"></textarea>
+      </div>
+      <button type="submit" class="btn btn-warning">Save Diet Plan</button>
+    </form>
+  </div>
+</div>

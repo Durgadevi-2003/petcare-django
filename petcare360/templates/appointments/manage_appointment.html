@@ -1,0 +1,21 @@
+<h2>Manage Appointment</h2>
+<p><b>Pet:</b> {{ appointment.pet_name }}</p>
+<p><b>Owner:</b> {{ appointment.owner.username }}</p>
+<p><b>Date:</b> {{ appointment.date }} {{ appointment.time }}</p>
+
+<form method="POST">
+  {% csrf_token %}
+  <label>Prescription:</label><br>
+  <textarea name="prescription" rows="3">{{ appointment.prescription }}</textarea><br><br>
+
+  <label>Follow-up Date:</label>
+  <input type="date" name="follow_up_date" value="{{ appointment.follow_up_date|default:'' }}"><br><br>
+
+  <label>Status:</label>
+  <select name="status">
+    <option value="pending" {% if appointment.status == 'pending' %}selected{% endif %}>Pending</option>
+    <option value="completed" {% if appointment.status == 'completed' %}selected{% endif %}>Completed</option>
+  </select><br><br>
+
+  <button type="submit">Save</button>
+</form>

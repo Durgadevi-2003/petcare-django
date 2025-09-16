@@ -1,0 +1,25 @@
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3">⚠️ Add Allergy</h5>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Allergen</label>
+        <input type="text" name="allergen" class="form-control" placeholder="e.g., Chicken, Wheat, Dust">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Reaction</label>
+        <input type="text" name="reaction" class="form-control" placeholder="e.g., Skin rash, Vomiting">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Severity</label>
+        <select name="severity" class="form-select">
+          <option>Mild</option>
+          <option>Moderate</option>
+          <option>Severe</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-danger">Save Allergy</button>
+    </form>
+  </div>
+</div>

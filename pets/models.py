@@ -1,19 +1,112 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils import timezone
+from datetime import date
+from datetime import timedelta
+User = get_user_model()
 
 class Pet(models.Model):
-    SPECIES = [
-        ("dog","Dog"),("cat","Cat"),("bird","Bird"),("other","Other"),
+    SPECIES_CHOICES = [
+        ('dog', 'Dog'),
+        ('cat', 'Cat'),
+        ('other', 'Other'),
     ]
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="pets")
-    name = models.CharField(max_length=100)
-    species = models.CharField(max_length=20, choices=SPECIES)
-    breed = models.CharField(max_length=100, blank=True)
-    sex = models.CharField(max_length=10, blank=True)
-    birth_date = models.DateField(null=True, blank=True)
-    photo = models.ImageField(upload_to="pet_photos/", null=True, blank=True)
+
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='pets')
+    name = models.CharField(max_length=80)
+    species = models.CharField(max_length=10, choices=SPECIES_CHOICES, default='dog')
+    breed = models.CharField(max_length=120, blank=True)
+    birth_date = models.DateField(blank=True, null=True)
+    age_years = models.PositiveIntegerField(blank=True, null=True, editable=False)
+    weight_kg = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    photo = models.ImageField(upload_to='pet_photos/', blank=True, null=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+     
+    class Meta:
+        ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.name} ({self.species})"
+        return f"{self.name} ({self.breed or self.species})"
+
+    def get_absolute_url(self):
+        return reverse('pets:pet_detail', kwargs={'pk': self.pk})
+    
+    def save(self, *args, **kwargs):
+        """Auto-calculate age from birth_date."""
+        if self.birth_date:
+            today = date.today()
+            self.age_years = today.year - self.birth_date.year - (
+                (today.month, today.day) < (self.birth_date.month, self.birth_date.day)
+            )
+        super().save(*args, **kwargs)
+
+class Vaccination(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='vaccinations')
+    vaccine_name = models.CharField(max_length=120)
+    date_administered = models.DateField()
+    next_due = models.DateField(blank=True, null=True)
+    notes = models.TextField(blank=True)
+    
+    def save(self, *args, **kwargs):
+        if self.date_administered and not self.next_due:
+            # Auto calculate 1 year later
+            self.next_due = self.date_administered + timedelta(days=365)
+        super().save(*args, **kwargs)
+
+     
+    def __str__(self):
+        return f"{self.vaccine_name} - {self.pet.name} ({self.date_administered})"
+
+class MedicalHistory(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="medical_history")
+    condition = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    date_diagnosed = models.DateField()
+    treatment = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.pet.name} - {self.condition}"
+
+
+class Prescription(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="prescriptions")
+    medicine_name = models.CharField(max_length=120)
+    dosage = models.CharField(max_length=120)
+    prescribed_on = models.DateField()
+    notes = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.medicine_name} for {self.pet.name}"
+
+ 
+class DietPlan(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="diet_plans")
+    food_item = models.CharField(max_length=150)
+    quantity = models.CharField(max_length=50, help_text="e.g., 200g, 1 cup")
+    time_of_day = models.CharField(
+        max_length=50,
+        choices=[("Morning", "Morning"), ("Afternoon", "Afternoon"), ("Evening", "Evening"), ("Night", "Night")]
+    )
+    notes = models.TextField(blank=True)
+    created_on = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.pet.name} - {self.food_item} ({self.time_of_day})"
+
+
+class Allergy(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="allergies")
+    allergen = models.CharField(max_length=150)
+    reaction = models.TextField(blank=True)
+    severity = models.CharField(
+        max_length=50,
+        choices=[("Mild", "Mild"), ("Moderate", "Moderate"), ("Severe", "Severe")]
+    )
+
+    def __str__(self):
+        return f"{self.pet.name} - Allergy: {self.allergen}"
 
  
